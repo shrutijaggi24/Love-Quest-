@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Love Quest </title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #ffe0e9 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border: 8px solid #e88ca7;
+            border-radius: 30px;
+            padding: 50px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(232, 140, 167, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border: 4px wavy #e88ca7;
+            border-radius: 35px;
+            pointer-events: none;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #d4577a;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        h2 {
+            color: #d4577a;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+        }
+
+        p {
+            color: #666;
+            text-align: center;
+            line-height: 1.8;
+            margin-bottom: 25px;
+            font-size: 1.1em;
+        }
+
+        .button {
+            background: #e88ca7;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto;
+            transition: all 0.3s ease;
+            font-family: 'Georgia', serif;
+        }
+
+        .button:hover {
+            background: #d4577a;
+            transform: scale(1.05);
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .quiz-option {
+            background: #fff5f8;
+            border: 3px solid #e88ca7;
+            padding: 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 1.05em;
+        }
+
+        .quiz-option:hover {
+            background: #ffe0e9;
+            transform: translateX(10px);
+        }
+
+        .quiz-option.correct {
+            background: #c8e6c9;
+            border-color: #4caf50;
+        }
+
+        .quiz-option.wrong {
+            background: #ffcdd2;
+            border-color: #f44336;
+        }
+
+        /* Tic Tac Toe Styles */
+        .ttt-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 300px;
+            margin: 30px auto;
+        }
+
+        .ttt-cell {
+            aspect-ratio: 1;
+            background: #fff5f8;
+            border: 3px solid #e88ca7;
+            border-radius: 15px;
+            font-size: 2.5em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .ttt-cell:hover:not(.taken) {
+            background: #ffe0e9;
+            transform: scale(1.05);
+        }
+
+        .ttt-cell.taken {
+            cursor: not-allowed;
+        }
+
+        .heart {
+            color: #e88ca7;
+        }
+
+        .x-mark {
+            color: #d4577a;
+        }
+
+        #ttt-message {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.2em;
+            color: #d4577a;
+            min-height: 30px;
+        }
+
+        /* Final Screen Styles */
+        .valentine-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        #yes-btn {
+            background: #4caf50;
+            font-size: 1.3em;
+            padding: 20px 50px;
+        }
+
+        #yes-btn:hover {
+            background: #45a049;
+        }
+
+        #no-btn {
+            background: #f44336;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .hearts-decoration {
+            text-align: center;
+            font-size: 2em;
+            margin: 20px 0;
+        }
+
+        .success-message {
+            background: #c8e6c9;
+            border: 3px solid #4caf50;
+            padding: 30px;
+            border-radius: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: bounceIn 0.6s ease;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Timeline Styles */
+        .timeline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 60px;
+            right: 60px;
+            height: 4px;
+            background: #ffc0cb;
+            z-index: 0;
+        }
+
+        .timeline-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 1;
+        }
+
+        .timeline-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 4px solid #e88ca7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .timeline-step.active .timeline-circle {
+            background: #e88ca7;
+            transform: scale(1.2);
+            box-shadow: 0 0 20px rgba(232, 140, 167, 0.5);
+        }
+
+        .timeline-step.completed .timeline-circle {
+            background: #4caf50;
+            border-color: #4caf50;
+        }
+
+        .timeline-label {
+            font-size: 0.75em;
+            color: #d4577a;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* Kiss Jar Styles */
+        .kiss-jar {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border: 4px solid #e88ca7;
+            border-radius: 20px;
+            padding: 15px 20px;
+            box-shadow: 0 10px 30px rgba(232, 140, 167, 0.3);
+            z-index: 1000;
+            transition: all 0.5s ease;
+        }
+
+        .kiss-jar.fullscreen {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 40px 50px;
+            z-index: 10001;
+            max-width: 600px;
+            width: 90%;
+            height: auto;
+        }
+
+        .jar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            z-index: 10000;
+            display: none;
+        }
+
+        .jar-overlay.show {
+            display: block;
+        }
+
+        .jar-icon {
+            font-size: 2em;
+            text-align: center;
+            transition: font-size 0.5s ease;
+        }
+
+        .kiss-jar.fullscreen .jar-icon {
+            font-size: 8em;
+        }
+
+        .jar-count {
+            text-align: center;
+            color: #d4577a;
+            font-weight: bold;
+            margin-top: 5px;
+            font-size: 1.1em;
+            transition: font-size 0.5s ease;
+        }
+
+        .kiss-jar.fullscreen .jar-count {
+            font-size: 3em;
+        }
+
+        .jar-message {
+            display: none;
+            text-align: center;
+            color: #d4577a;
+            font-size: 2em;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .kiss-jar.fullscreen .jar-message {
+            display: block;
+        }
+
+        .kiss-emoji {
+            font-size: 1.5em;
+            display: inline-block;
+            animation: floatIn 0.5s ease;
+        }
+
+        @keyframes floatIn {
+            from {
+                transform: translateY(-20px) scale(0);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Quiz Input Styles */
+        .quiz-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 3px solid #e88ca7;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-family: 'Georgia', serif;
+            text-align: center;
+        }
+
+        .quiz-input:focus {
+            outline: none;
+            border-color: #d4577a;
+            box-shadow: 0 0 10px rgba(232, 140, 167, 0.3);
+        }
+
+        .submit-answer {
+            background: #e88ca7;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Georgia', serif;
+        }
+
+        .submit-answer:hover {
+            background: #d4577a;
+            transform: scale(1.05);
+        }
+
+        .kiss-message {
+            background: #fff0f5;
+            border: 3px solid #ff69b4;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+            animation: bounceIn 0.6s ease;
+        }
+
+        .kiss-message.show {
+            display: block;
+        }
+
+        .kiss-message h3 {
+            color: #d4577a;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Jar Overlay for fullscreen effect -->
+    <div class="jar-overlay" id="jar-overlay"></div>
+
+    <!-- Kiss Jar Counter -->
+    <div class="kiss-jar" id="kiss-jar">
+        <div class="jar-icon">🫙</div>
+        <div class="jar-count">
+            <span id="kiss-count">0</span>
+        </div>
+        <div class="jar-message">You just earned a kiss! 💋</div>
+    </div>
+
+    <div class="container">
+        <!-- Timeline -->
+        <div class="timeline" id="timeline">
+            <div class="timeline-step" data-level="0">
+                <div class="timeline-circle">🏠</div>
+                <div class="timeline-label">Start</div>
+            </div>
+            <div class="timeline-step" data-level="1">
+                <div class="timeline-circle">❓</div>
+                <div class="timeline-label">Quiz 1</div>
+            </div>
+            <div class="timeline-step" data-level="2">
+                <div class="timeline-circle">❓</div>
+                <div class="timeline-label">Quiz 2</div>
+            </div>
+            <div class="timeline-step" data-level="3">
+                <div class="timeline-circle">🎮</div>
+                <div class="timeline-label">Game</div>
+            </div>
+            <div class="timeline-step" data-level="4">
+                <div class="timeline-circle">💖</div>
+                <div class="timeline-label">Final</div>
+            </div>
+        </div>
+        <!-- Welcome Screen -->
+        <div id="welcome" class="screen active">
+            <div class="hearts-decoration"> ✨ </div>
+            <h1>Hey Popu !</h1>
+            <p>I made a little something for you ...</p>
+            <p>Ready to play a little game? </p>
+            <p>There are 4 levels waiting for you!</p>
+            <button class="button" onclick="startGame()">Let's Begin! 💕</button>
+        </div>
+
+        <!-- Level 1: Quiz Question 1 -->
+        <div id="level1" class="screen">
+            <h2>Level 1: How Well Do You Know me? 💭</h2>
+            <p>What do i love calling you the most?</p>
+            <input type="text" class="quiz-input" id="answer1" placeholder="Type your answer here...">
+            <button class="submit-answer" onclick="checkTextAnswer(1, 'Kallua')">Submit Answer</button>
+            <div class="kiss-message" id="kiss-message-1">
+                <h3>🎉 Correct! You just earned a kiss 💋</h3>
+                <p>Your kiss has been added to the jar! 🫙</p>
+            </div>
+        </div>
+
+        <!-- Level 2: Quiz Question 2 -->
+        <div id="level2" class="screen">
+            <h2>Level 2: Another Question 💫</h2>
+            <p>What's one emoji I use the most?</p>
+            <input type="text" class="quiz-input" id="answer2" placeholder="Type your answer here...">
+            <button class="submit-answer" onclick="checkTextAnswer(2, '👍🏿')">Submit Answer</button>
+            <div class="kiss-message" id="kiss-message-2">
+                <h3>🎉 Perfect! You just earned a kiss 💋</h3>
+                <p>Your kiss has been added to the jar! 🫙</p>
+            </div>
+        </div>
+
+        <!-- Level 3: Tic Tac Toe -->
+        <div id="level3" class="screen">
+            <h2>Level 3: Tic-Tac-Toe Challenge 💘</h2>
+            <p>You're 💗 and I'm 💌. Let's see who wins!</p>
+            <div class="ttt-board" id="ttt-board"></div>
+            <div id="ttt-message"></div>
+        </div>
+
+        <!-- Level 4: Will You Be My Valentine -->
+        <div id="level4" class="screen">
+            <div class="hearts-decoration"> 💕</div>
+            <h1>The Final Question...</h1>
+            <h2>Will You Be My Valentine? 💌</h2>
+            <p>Choose wisely... (or try to!) 😉</p>
+            <div class="valentine-buttons">
+                <button id="yes-btn" class="button" onclick="sayYes()">YES! 💕</button>
+                <button id="no-btn" class="button">No</button>
+            </div>
+            <div class="success-message" id="success-message">
+                <h2 style="color: #4caf50;"> I knew you'd say yes! </h2>
+                <div
+                    style="background: #fff0f5; padding: 20px; border-radius: 15px; margin-top: 20px; border: 3px solid #e88ca7;">
+                    <h3 style="color: #d4577a; margin-bottom: 10px;">YOU WIN <br>(just like you won my heart)!</h3>
+                    <p style="font-size: 1.5em; color: #d4577a;">Total Kisses Earned: <span
+                            id="final-kiss-count">0</span> 💋</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLevel = 0;
+        let kissCount = 0;
+
+        function updateTimeline(level) {
+            const steps = document.querySelectorAll('.timeline-step');
+            steps.forEach((step, index) => {
+                const stepLevel = parseInt(step.dataset.level);
+                step.classList.remove('active', 'completed');
+
+                if (stepLevel === level) {
+                    step.classList.add('active');
+                } else if (stepLevel < level) {
+                    step.classList.add('completed');
+                }
+            });
+        }
+
+        function addKissToJar() {
+            kissCount++;
+            const kissCountElement = document.getElementById('kiss-count');
+            const jar = document.getElementById('kiss-jar');
+            const overlay = document.getElementById('jar-overlay');
+
+            // Show fullscreen jar
+            overlay.classList.add('show');
+            jar.classList.add('fullscreen');
+
+            // Update count with animation
+            kissCountElement.textContent = kissCount;
+
+            // Add floating kiss emoji
+            const kiss = document.createElement('span');
+            kiss.className = 'kiss-emoji';
+            kiss.textContent = '💋';
+            kissCountElement.appendChild(kiss);
+
+            // Return to normal size after 2 seconds
+            setTimeout(() => {
+                jar.classList.remove('fullscreen');
+                overlay.classList.remove('show');
+            }, 2000);
+        }
+
+        function createConfetti() {
+            const colors = ['💕', '💖', '💗', '💘', '💝', '💋', '❤️', '💌'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.textContent = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.position = 'fixed';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.top = '-50px';
+                    confetti.style.fontSize = Math.random() * 30 + 20 + 'px';
+                    confetti.style.animation = `fall ${Math.random() * 3 + 2}s linear`;
+                    confetti.style.zIndex = '10000';
+                    confetti.style.pointerEvents = 'none';
+                    document.body.appendChild(confetti);
+
+                    setTimeout(() => confetti.remove(), 5000);
+                }, i * 30);
+            }
+        }
+
+        function startGame() {
+            showLevel(1);
+        }
+
+        function showLevel(level) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById('level' + level).classList.add('active');
+            currentLevel = level;
+            updateTimeline(level);
+
+            if (level === 3) {
+                initTicTacToe();
+            } else if (level === 4) {
+                initNoButton();
+            }
+        }
+
+        function checkTextAnswer(level, correctAnswer) {
+            const inputId = 'answer' + level;
+            const input = document.getElementById(inputId);
+            const userAnswer = input.value.trim().toLowerCase();
+
+            // For "any" answer type (level 2), accept any non-empty answer
+            if (correctAnswer === 'any' && userAnswer.length > 0) {
+                showKissMessage(level);
+                return;
+            }
+
+            // For specific answers, check if it matches (case-insensitive)
+            if (userAnswer === correctAnswer.toLowerCase()) {
+                showKissMessage(level);
+            } else {
+                input.style.borderColor = '#f44336';
+                input.style.animation = 'shake 0.5s';
+                setTimeout(() => {
+                    input.style.borderColor = '#e88ca7';
+                    input.style.animation = '';
+                }, 1000);
+            }
+        }
+
+        function showKissMessage(level) {
+            const messageElement = document.getElementById('kiss-message-' + level);
+            const input = document.getElementById('answer' + level);
+
+            input.disabled = true;
+            input.style.borderColor = '#4caf50';
+            messageElement.classList.add('show');
+
+            addKissToJar();
+            createConfetti();
+
+            setTimeout(() => {
+                showLevel(level + 1);
+            }, 3000);
+        }
+
+        // Tic Tac Toe Logic
+        let board = ['', '', '', '', '', '', '', '', ''];
+        let currentPlayer = 'X';
+        let gameActive = true;
+
+        function initTicTacToe() {
+            board = ['', '', '', '', '', '', '', '', ''];
+            currentPlayer = 'X';
+            gameActive = true;
+            const boardElement = document.getElementById('ttt-board');
+            boardElement.innerHTML = '';
+
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('div');
+                cell.classList.add('ttt-cell');
+                cell.dataset.index = i;
+                cell.addEventListener('click', handleCellClick);
+                boardElement.appendChild(cell);
+            }
+
+            document.getElementById('ttt-message').textContent = 'Your turn! Make your move 💗';
+        }
+
+        function handleCellClick(e) {
+            const index = e.target.dataset.index;
+
+            if (board[index] !== '' || !gameActive || currentPlayer !== 'X') return;
+
+            board[index] = 'X';
+            e.target.innerHTML = '<span class="x-mark">💗</span>';
+            e.target.classList.add('taken');
+
+            if (checkWinner('X')) {
+                document.getElementById('ttt-message').textContent = '🎉 You won! You earned a kiss 💋';
+                gameActive = false;
+                addKissToJar();
+                createConfetti();
+                setTimeout(() => showLevel(4), 3000);
+                return;
+            }
+
+            if (board.every(cell => cell !== '')) {
+                document.getElementById('ttt-message').textContent = "It's a tie! Try again to proceed 💕";
+                gameActive = false;
+                setTimeout(() => {
+                    initTicTacToe();
+                }, 2000);
+                return;
+            }
+
+            currentPlayer = 'O';
+            document.getElementById('ttt-message').textContent = 'My turn... 💌';
+            setTimeout(computerMove, 1000);
+        }
+
+        function computerMove() {
+            const emptyCells = board.map((val, idx) => val === '' ? idx : null).filter(val => val !== null);
+
+            if (emptyCells.length === 0 || !gameActive) return;
+
+            const randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+            board[randomIndex] = 'O';
+
+            const cells = document.querySelectorAll('.ttt-cell');
+            cells[randomIndex].innerHTML = '<span class="heart">💌</span>';
+            cells[randomIndex].classList.add('taken');
+
+            if (checkWinner('O')) {
+                document.getElementById('ttt-message').textContent =
+                    '😈 I won! Beat me to unlock the final level 💕';
+                gameActive = false;
+
+                setTimeout(() => {
+                    initTicTacToe(); // 🔁 restart same level
+                }, 3000);
+
+                return;
+            }
+
+
+            if (board.every(cell => cell !== '')) {
+                document.getElementById('ttt-message').textContent = "It's a tie! Restarting game...";
+                gameActive = false;
+                setTimeout(() => {
+                    initTicTacToe();
+                }, 2000);
+                return;
+            }
+
+            currentPlayer = 'X';
+            document.getElementById('ttt-message').textContent = 'Your turn! 💗';
+        }
+
+        function checkWinner(player) {
+            const winPatterns = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                [0, 4, 8], [2, 4, 6]
+            ];
+
+            return winPatterns.some(pattern =>
+                pattern.every(index => board[index] === player)
+            );
+        }
+
+        // No Button Logic
+        function initNoButton() {
+            const noBtn = document.getElementById('no-btn');
+            let moveCount = 0;
+
+            noBtn.addEventListener('mouseover', moveButton);
+            noBtn.addEventListener('click', moveButton);
+
+            function moveButton(e) {
+                e.preventDefault();
+                moveCount++;
+
+                const container = document.querySelector('.valentine-buttons');
+                const containerRect = container.getBoundingClientRect();
+                const btnRect = noBtn.getBoundingClientRect();
+
+                let newX = Math.random() * (containerRect.width - btnRect.width);
+                let newY = Math.random() * 100 - 50;
+
+                noBtn.style.transform = `translate(${newX - btnRect.left + containerRect.left}px, ${newY}px)`;
+            }
+        }
+
+        function sayYes() {
+            document.getElementById('success-message').classList.add('show');
+            document.querySelector('.valentine-buttons').style.display = 'none';
+            document.getElementById('final-kiss-count').textContent = kissCount;
+
+            // Confetti effect
+            for (let i = 0; i < 50; i++) {
+                createHeart();
+            }
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.textContent = ['💕', '💖', '💗', '💘', '💝'][Math.floor(Math.random() * 5)];
+            heart.style.position = 'fixed';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.top = '-50px';
+            heart.style.fontSize = Math.random() * 30 + 20 + 'px';
+            heart.style.animation = `fall ${Math.random() * 3 + 2}s linear`;
+            heart.style.zIndex = '1000';
+            document.body.appendChild(heart);
+
+            setTimeout(() => heart.remove(), 5000);
+        }
+
+        // Add shake animation for wrong answers
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fall {
+                to {
+                    transform: translateY(100vh) rotate(360deg);
+                    opacity: 0;
+                }
+            }
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-10px); }
+                75% { transform: translateX(10px); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize timeline on welcome screen
+        updateTimeline(0);
+    </script>
+</body>
+
+</html>
